@@ -19,7 +19,6 @@ runtime = "1.7.0"
 
 serialization = "1.8.0"
 firebaseFirestoreKtx = "26.6.0"
-foundationLayout = "1.12.1"
 
 
 [libraries]
@@ -48,7 +47,6 @@ androidx-compose-runtime = { group = "androidx.compose.runtime", name = "runtime
 
 kotlinx-serialization = {group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization"}
 firebase-firestore-ktx = { group = "com.google.firebase", name = "firebase-firestore-ktx", version.ref = "firebaseFirestoreKtx" }
-androidx-compose-foundation-layout = { group = "androidx.compose.foundation", name = "foundation-layout", version.ref = "foundationLayout" }
 
 
 

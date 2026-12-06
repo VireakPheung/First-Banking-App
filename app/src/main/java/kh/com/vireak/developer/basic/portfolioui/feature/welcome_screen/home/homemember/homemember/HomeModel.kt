@@ -28,7 +28,7 @@ data class ScheduledPayment(
 data class Favorite(
     val id: Int,
     val name: String,
-    val initial: String,
+    val initials: String,
     val color: String
 )
 
@@ -48,7 +48,6 @@ data class HomeData(
     val schedule: List<ScheduledPayment>,
     val favorites: List<Favorite>,
     val promotions: List<Promotion>,
-    val miniApp: List<MiniApp>
 )
 
 data class MiniApp(

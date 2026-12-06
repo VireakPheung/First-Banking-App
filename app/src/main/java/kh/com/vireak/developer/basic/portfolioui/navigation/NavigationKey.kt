@@ -5,4 +5,5 @@ open class NavigationKey {
     object LoginScreen: NavigationKey()
     object RegisterScreen: NavigationKey()
     object HomeScreen: NavigationKey()
+    object AccountScreen: NavigationKey()
 }

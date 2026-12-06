@@ -22,12 +22,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,7 +43,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kh.com.vireak.developer.basic.portfolioui.R
+import kh.com.vireak.developer.basic.portfolioui.navigation.NavigationKey
 import kh.com.vireak.developer.basic.portfolioui.ui.theme.Blue
 import kh.com.vireak.developer.basic.portfolioui.ui.theme.BlueSoft
 import kh.com.vireak.developer.basic.portfolioui.ui.theme.CardBorder
@@ -54,12 +61,42 @@ import kh.com.vireak.developer.basic.portfolioui.ui.theme.Slate
 import kh.com.vireak.developer.basic.portfolioui.ui.theme.SoftText
 import kh.com.vireak.developer.basic.portfolioui.ui.theme.YellowDark
 import kh.com.vireak.developer.basic.portfolioui.ui.theme.YellowSoft
+import kh.com.vireak.developer.basic.portfolioui.util.UiState
 
 
 @Composable
-fun HomeContent (
-    data: HomeData
+fun HomeScreen (
+    vm: HomeVM = viewModel(),
+    onClickItem: (NavigationKey) -> Unit = {}
 ){
+    val state by vm.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        vm.load()
+    }
+
+    val data = when (val s = state){
+        is UiState.Success -> s.data
+        is UiState.Error -> {
+            Column(
+                modifier = Modifier.fillMaxSize().background(ScreenBg).padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(text = s.message, color = Slate, fontSize = 14.sp)
+                Spacer(modifier = Modifier.height(12.dp))
+                Button(onClick = { vm.load() }) { Text("Try again") }
+            }
+            return
+        }else -> {
+            Box(
+                modifier = Modifier.fillMaxSize().background(ScreenBg),
+                contentAlignment = Alignment.Center
+            ) { CircularProgressIndicator() }
+            return
+        }
+
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -70,7 +107,10 @@ fun HomeContent (
 
         HomeHeader(data.user)
         Spacer(modifier = Modifier.height(24.dp))
-        BalanceCard(data = data, onSeeAllAccount = {})
+        BalanceCard(data = data, onSeeAllAccount = {
+            onClickItem(NavigationKey.AccountScreen)
+            }
+        )
 
         Spacer(modifier = Modifier.height(24.dp))
         SectionHeader(title = "Banking services · សេវាធនាគារ")
@@ -88,9 +128,6 @@ fun HomeContent (
         SectionHeader(title = "Favorite ចំណូលចិត្ត", action = "Edit")
         FavoriteCard(data.favorites)
 
-        Spacer(modifier = Modifier.height(24.dp))
-        SectionHeader(title = "Mini app កម្មវិធី", action = "Explore")
-        MiniApp(data.miniApp)
 
     }
 }
@@ -123,15 +160,7 @@ val fakeData = HomeData(
         Promotion(2, "Earn 4.5% savings", "ការប្រាក់សន្សំ", "2026-12-31", "yellow"),
         Promotion(3,"Invite friend to get 1$ free", "អញ្ជើញមិត្តភក្តិ", "2026-12-31", "orange")
     ),
-    miniApp = listOf(
-        MiniApp(1, "Drive", "green", icon = R.drawable.ic_car),
-        MiniApp(2, "Food", "blue", icon = R.drawable.ic_food),
-        MiniApp(3, "Ticket",  "yellow", icon = R.drawable.ic_ticket),
-        MiniApp(4, "Insurance",  "purple", icon = R.drawable.ic_insurance),
-        MiniApp(5, "Investment",  "yellow", icon = R.drawable.ic_investment),
-        MiniApp(6, "P2P Transfer",  "green", icon = R.drawable.ic_p2p),
-        MiniApp(7, "Delivery",  "blue", icon = R.drawable.ic_delivery),
-    )
+
 )
 
 private data class ServiceItem(
@@ -622,7 +651,7 @@ private fun FavoriteCard(favorite: List<Favorite>){
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                fav.initial,
+                                fav.initials,
                                 color = fg,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp
@@ -646,75 +675,12 @@ private fun FavoriteCard(favorite: List<Favorite>){
     }
 }
 
-@Composable
-private fun MiniApp(miniApp: List<MiniApp>){
-    Column(
-        modifier = Modifier
-            .whiteCard()
-            .padding(16.dp)
-    ){
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(miniApp, key = {it.id}){ mini ->
-
-                //this is decided to color the favorite box
-                val fg: Color
-                val bg: Color
-                if (mini.color == "yellow"){
-                    bg = YellowSoft
-                    fg = YellowDark
-                }else if (mini.color == "green") {
-                    bg = GreenSoft
-                    fg = GreenDark
-                } else if (mini.color == "purple") {
-                    bg = PurpleSoft
-                    fg = PurpleDark
-                } else {
-                    bg = BlueSoft
-                    fg = Blue
-                }
-
-                Column(
-                    modifier = Modifier.width(64.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(56.dp)
-                            .background(bg, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(mini.icon),
-                            contentDescription = null
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        mini.name,
-                        fontSize = 13.sp,
-                        color = NavyDark,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-
-            }
-
-        }
-    }
-
-}
 
 @Preview(showBackground = false)
 @Composable
 fun HomeContentPreview(){
     PortfolioUiTheme{
-        HomeContent(
-            data = fakeData
-        )
+        HomeScreen()
     }
 }
 

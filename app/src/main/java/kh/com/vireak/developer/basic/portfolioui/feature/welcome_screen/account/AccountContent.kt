@@ -18,8 +18,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -32,6 +35,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kh.com.vireak.developer.basic.portfolioui.feature.welcome_screen.home.homemember.homemember.BankAccount
 import kh.com.vireak.developer.basic.portfolioui.feature.welcome_screen.home.homemember.homemember.accountTypeLabel
 import kh.com.vireak.developer.basic.portfolioui.feature.welcome_screen.home.homemember.homemember.formatKhr
@@ -47,12 +52,41 @@ import kh.com.vireak.developer.basic.portfolioui.ui.theme.Slate
 import kh.com.vireak.developer.basic.portfolioui.ui.theme.SoftText
 import kh.com.vireak.developer.basic.portfolioui.ui.theme.YellowDark
 import kh.com.vireak.developer.basic.portfolioui.ui.theme.YellowSoft
+import kh.com.vireak.developer.basic.portfolioui.util.UiState
+import androidx.compose.material3.CircularProgressIndicator
 
 @Composable
-fun AccountContent(
-    data: AccountsData,
+fun AccountScreen(
+    vm: AccountVm = viewModel(),
     onAddAccount: () -> Unit ={}
 ){
+    val state by vm.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        vm.load()
+    }
+    val data = when (val s = state){
+        is UiState.Success -> s.data
+        is UiState.Error -> {
+            Column(
+                modifier = Modifier.fillMaxSize().background(ScreenBg).padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(text = s.message, color = Slate, fontSize = 14.sp)
+                Spacer(modifier = Modifier.height(12.dp))
+                Button(onClick = { vm.load() }) { Text("Try again") }
+            }
+            return
+        }
+        else -> {   // Idle or Loading
+            Box(
+                modifier = Modifier.fillMaxSize().background(ScreenBg),
+                contentAlignment = Alignment.Center
+            ) { CircularProgressIndicator() }
+            return
+        }
+    }
+
     var filter by rememberSaveable {mutableStateOf(CurrencyFilter.ALL) }
     val usdAccounts = data.accounts.filter{it.currency == "USD" }
     val khrAccounts = data.accounts.filter{it.currency == "KHR" }
@@ -104,7 +138,8 @@ fun AccountContent(
         Spacer(modifier = Modifier.height(20.dp))
         //filter chip
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CurrencyFilter.values().forEach { item ->
+            //this was Enum.value() but andrstudio recommend to use Enum.entries due to the warning
+            CurrencyFilter.entries.forEach { item ->
                 CurrencyChip(
                     label = item.label,
                     selected = filter == item,
@@ -329,8 +364,7 @@ val fakeAccountData = AccountsData(
 @Composable
 fun AccountScreenPreview(){
     PortfolioUiTheme {
-        AccountContent(
-            data = fakeAccountData
+        AccountScreen(
         )
     }
 }

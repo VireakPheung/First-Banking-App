@@ -5,7 +5,10 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
+import kh.com.vireak.developer.basic.portfolioui.feature.welcome_screen.account.AccountScreen
+import kh.com.vireak.developer.basic.portfolioui.feature.welcome_screen.account.fakeAccountData
 import kh.com.vireak.developer.basic.portfolioui.feature.welcome_screen.home.homemember.homemember.HomeScreen
+import kh.com.vireak.developer.basic.portfolioui.feature.welcome_screen.home.homemember.homemember.fakeData
 import kh.com.vireak.developer.basic.portfolioui.feature.welcome_screen.welcomes.WelcomeScreen
 import kh.com.vireak.developer.basic.portfolioui.feature.welcome_screen.login.LoginScreen
 import kh.com.vireak.developer.basic.portfolioui.feature.welcome_screen.register.RegisterScreen
@@ -52,12 +55,22 @@ fun AppNavigation() {
                         onBack = onBack,
                     )
                 }
+//                NavigationKey.HomeScreen -> NavEntry(key){
+//                    HomeScreen (
+//                        onClickItem = { route -> backStack.add(route)}
+//                    )
+//                }
                 NavigationKey.HomeScreen -> NavEntry(key){
-                    HomeScreen (
-                        onClickItem = {}
+                    HomeScreen(
+                        onClickItem = { route ->
+                            backStack.add(route)
+                        },
                     )
                 }
 
+                NavigationKey.AccountScreen -> NavEntry(key){
+                    AccountScreen()
+                }
                 else -> throw IllegalArgumentException("Unknown navigation key: $key")
             }
         },
